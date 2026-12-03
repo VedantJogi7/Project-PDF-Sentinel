@@ -1,0 +1,11 @@
+flask-cors==4.0.1
+Flask==3.0.3
+joblib==1.4.2
+lightgbm==4.6.0
+numpy==1.26.4
+pandas==2.1.4
+PyMuPDF==1.27.2.2
+scikit-learn==1.6.1
+xgboost==3.2.0
+yara-python==4.5.4
+gunicorn
