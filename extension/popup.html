@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Sentinel AI Threat Inspector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-wrapper">
+    <!-- Top Cyber Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-radar-logo">
+          <div class="radar-dot"></div>
+          <div class="radar-pulse"></div>
+        </div>
+        <div>
+          <h1 class="brand-title">PDF SENTINEL</h1>
+          <span class="brand-subtitle">AI CYBERDEFENSE HUD</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="host-pill" id="backend-status-pill" title="Backend Connection Status">
+          <span class="host-status-dot connected"></span>
+          <span id="backend-status-text">127.0.0.1</span>
+        </div>
+        <button id="btn-visit-web" class="btn-icon" title="Visit Full Web Portal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="tab-scanner">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a10 10 0 0 1 10 10"/>
+        </svg>
+        Scan
+      </button>
+      <button class="nav-tab" data-tab="tab-cdr">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <polyline points="9 12 11 14 15 10"/>
+        </svg>
+        CDR Clean
+      </button>
+      <button class="nav-tab" data-tab="tab-history">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 8v4l3 3"/>
+          <circle cx="12" cy="12" r="9"/>
+        </svg>
+        History
+      </button>
+      <button class="nav-tab" data-tab="tab-account">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="nav-agent-label">Agent</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Config
+      </button>
+    </nav>
+
+    <!-- Error Toast -->
+    <div id="popup-alert" class="popup-alert" style="display: none;"></div>
+
+    <!-- MAIN SCROLL CONTENT -->
+    <div class="content-container">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: SCANNER                                           -->
+      <!-- ========================================================= -->
+      <section id="tab-scanner" class="tab-panel active">
+
+        <!-- Active Browser Tab Auto-Detection Card -->
+        <div id="active-tab-card" class="glass-card active-tab-box">
+          <div class="card-tag">AUTO-DETECTION ENGINE</div>
+          <div id="tab-detection-content">
+            <div class="detection-row">
+              <div class="detect-icon-wrap" id="detect-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <div class="detect-info">
+                <div class="detect-status-label" id="detect-status-label">Active Tab PDF Detected</div>
+                <div class="detect-filename" id="detect-filename">document.pdf</div>
+              </div>
+            </div>
+            <button id="btn-scan-active-tab" class="btn btn-cyber-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Scan Active Tab PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Upload Dropzone -->
+        <div id="manual-upload-card" class="glass-card dropzone-card">
+          <div class="card-tag">MANUAL FILE INSPECTION</div>
+          <input type="file" id="file-picker" accept=".pdf,application/pdf" style="display: none;">
+          <div class="dropzone-area" id="dropzone-area">
+            <div class="drop-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div class="dropzone-title">Drag &amp; Drop Local PDF</div>
+            <div class="dropzone-subtitle">or click to browse filesystem</div>
+            <button type="button" id="btn-browse-file" class="btn btn-secondary-cyber">
+              Browse PDF File
+            </button>
+          </div>
+        </div>
+
+        <!-- Radar Loading Card -->
+        <div id="scan-loading-card" class="glass-card loading-card" style="display: none;">
+          <div class="radar-scan-graphic">
+            <div class="radar-ring r1"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-sweep-beam"></div>
+            <div class="radar-core-dot"></div>
+          </div>
+          <div class="loading-title" id="loading-title">Extracting PDF Structure...</div>
+          <div class="loading-sub" id="loading-sub">Running Soft-Voting Ensemble (RF + XGB + LGBM)</div>
+          <div class="progress-track">
+            <div class="progress-bar" id="loading-bar"></div>
+          </div>
+        </div>
+
+        <!-- Comprehensive Results Card -->
+        <div id="scan-result-card" class="glass-card result-card" style="display: none;">
+          <div class="result-header">
+            <div>
+              <div class="result-file-title" id="res-filename">sample_invoice.pdf</div>
+              <div class="result-sha-row">
+                <span>SHA-256:</span>
+                <span id="res-sha256" class="mono-sha">4b22...bf8a</span>
+                <button id="btn-copy-sha" class="btn-copy" title="Copy full SHA-256">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="res-cache-pill" class="badge-cache" style="display: none;">⚡ CACHED</div>
+          </div>
+
+          <!-- Dynamic Verdict Banner -->
+          <div id="verdict-banner" class="verdict-banner safe">
+            <div class="verdict-icon" id="verdict-icon">🛡️</div>
+            <div class="verdict-text-wrap">
+              <div class="verdict-label" id="verdict-label">BENIGN / SAFE</div>
+              <div class="verdict-sub" id="verdict-sub">No structural exploitation hooks detected</div>
+            </div>
+          </div>
+
+          <!-- Gauge and Telemetry Grid -->
+          <div class="telemetry-grid">
+            <div class="gauge-box">
+              <svg class="circular-chart" viewBox="0 0 36 36">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path id="circle-progress" class="circle-val" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-pct" id="res-confidence">99.5%</span>
+                <span class="gauge-tag">CONFIDENCE</span>
+              </div>
+            </div>
+            <div class="stats-col">
+              <div class="stat-cell">
+                <div class="stat-label">File Size</div>
+                <div class="stat-val" id="res-filesize">42.8 KB</div>
+              </div>
+              <div class="stat-cell">
+                <div class="stat-label">Latency</div>
+                <div class="stat-val" id="res-latency">0.23 ms</div>
+              </div>
+              <div class="stat-cell">
+                <div class="stat-label">Model Engine</div>
+                <div class="stat-val" style="color: var(--cyan); font-size: 0.72rem;">Soft Voting V2</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Why This Is Unsafe Threat Diagnostics -->
+          <div id="threat-diagnostics-box" class="threat-box" style="display: none;">
+            <div class="threat-box-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff3860" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span>Why This Document Is Flagged Unsafe</span>
+            </div>
+            <div id="threat-items-container"></div>
+          </div>
+
+          <!-- Full 31-Feature Structural Contract Table -->
+          <div class="feature-table-accordion">
+            <button id="btn-toggle-features" class="btn-toggle-accordion">
+              <span>View Full 31-Feature Extraction</span>
+              <svg id="feature-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div id="features-drawer" class="features-drawer" style="display: none;">
+              <table class="table-cyber">
+                <thead>
+                  <tr>
+                    <th>Feature Vector</th>
+                    <th>Observed</th>
+                  </tr>
+                </thead>
+                <tbody id="features-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CDR — Content Disarm & Reconstruct Card -->
+          <div class="cdr-section-card" id="scan-cdr-card">
+            <div class="cdr-header">
+              <div class="cdr-icon-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </div>
+              <div class="cdr-titles">
+                <div class="cdr-title">CDR — Content Disarm &amp; Reconstruct</div>
+                <div class="cdr-subtitle">Strip all malicious structures and download a sanitized, threat-free PDF</div>
+              </div>
+            </div>
+
+            <!-- Threats that will be removed -->
+            <div class="cdr-tag-heading">Threats that will be removed:</div>
+            <div class="cdr-tags-wrap">
+              <span class="cdr-tag">🧹 JavaScript (/JS)</span>
+              <span class="cdr-tag">🧹 Auto-Actions (/AA)</span>
+              <span class="cdr-tag">🧹 OpenAction</span>
+              <span class="cdr-tag">🧹 Launch Actions</span>
+              <span class="cdr-tag">🧹 Embedded Files</span>
+              <span class="cdr-tag">🧹 RichMedia / Flash</span>
+              <span class="cdr-tag">🧹 XFA Forms</span>
+              <span class="cdr-tag">🧹 ObjStm Obfuscation</span>
+              <span class="cdr-tag">🧹 Encryption Layer</span>
+              <span class="cdr-tag">🧹 URI / Form Exfil</span>
+            </div>
+
+            <!-- Sanitize button -->
+            <button id="btn-sanitize" type="button" class="btn btn-cdr-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+              <span>Sanitize &amp; Download Clean PDF</span>
+            </button>
+
+            <!-- CDR Loading state -->
+            <div id="cdr-loading" class="cdr-loading" style="display: none;">
+              <div class="cdr-spinner"></div>
+              <span class="cdr-loading-text">Running CDR engine — stripping malicious structures...</span>
+            </div>
+
+            <!-- CDR Result / Audit Log -->
+            <div id="cdr-result" style="display: none; margin-top: 14px;">
+              <!-- Success state -->
+              <div id="cdr-success-box" style="display: none;">
+                <div class="cdr-success-banner">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  <div>
+                    <div class="cdr-success-title">Sanitization Complete</div>
+                    <div id="cdr-summary" class="cdr-success-sub"></div>
+                  </div>
+                </div>
+
+                <!-- Download button -->
+                <a id="cdr-download-link" href="#" class="btn btn-cdr-download">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Download Sanitized PDF</span>
+                </a>
+
+                <!-- Audit Log Toggle -->
+                <button id="btn-audit-toggle" type="button" class="btn-cdr-audit-toggle">
+                  <span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    View CDR Audit Log
+                  </span>
+                  <svg id="audit-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transition: transform 0.2s;">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <div id="cdr-audit-log" class="cdr-audit-log" style="display: none;"></div>
+              </div>
+
+              <!-- Error state -->
+              <div id="cdr-error-box" class="cdr-error-box" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- Reset Action -->
+          <div class="result-actions">
+            <button id="btn-scan-another" class="btn btn-secondary-cyber" style="width: 100%;">
+              Scan Another Document
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB: CDR CLEAN (DIRECT DISARM & RECONSTRUCT)             -->
+      <!-- ========================================================= -->
+      <section id="tab-cdr" class="tab-panel">
+        <!-- Active Tab Direct Clean Card (if PDF detected) -->
+        <div id="cdr-tab-active-card" class="glass-card" style="display: none;">
+          <div class="card-tag">ACTIVE TAB INSTANT DISARM</div>
+          <div class="detection-row">
+            <div class="detect-icon-wrap" style="background: rgba(255, 56, 96, 0.15); border-color: rgba(255, 56, 96, 0.4);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff3860" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <div class="detect-info">
+              <div class="detect-status-label" style="color: #ff3860;">Active Tab PDF Ready to Disarm</div>
+              <div class="detect-filename" id="cdr-direct-active-filename">document.pdf</div>
+            </div>
+          </div>
+          <button id="btn-cdr-clean-active" class="btn btn-cdr-primary" style="margin-top: 10px; width: 100%;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+            <span>Sanitize Active Tab PDF</span>
+          </button>
+        </div>
+
+        <!-- Direct File Upload / Dropzone for CDR -->
+        <div class="glass-card dropzone-card">
+          <div class="card-tag">DIRECT PDF SANITIZER</div>
+          <input type="file" id="cdr-file-picker" accept=".pdf,application/pdf" style="display: none;">
+          <div class="dropzone-area" id="cdr-dropzone-area">
+            <div class="drop-icon" style="color: #ff3860;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <div class="dropzone-title">Drop PDF to Disarm &amp; Sanitize</div>
+            <div class="dropzone-subtitle">Strip exploits without prior scanning</div>
+            <button type="button" id="btn-cdr-browse-file" class="btn btn-secondary-cyber">
+              Browse PDF to Clean
+            </button>
+          </div>
+        </div>
+
+        <!-- Threat families & disarm specifications card -->
+        <div class="glass-card" style="margin-top: 10px;">
+          <div class="cdr-header" style="margin-bottom: 12px;">
+            <div class="cdr-icon-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <div class="cdr-titles">
+              <div class="cdr-title">Content Disarm &amp; Reconstruct</div>
+              <div class="cdr-subtitle">Rebuilds clean PDF byte-streams with 4-pass GC</div>
+            </div>
+          </div>
+
+          <div class="cdr-tag-heading">Threats that will be removed:</div>
+          <div class="cdr-tags-wrap">
+            <span class="cdr-tag">🧹 JavaScript (/JS)</span>
+            <span class="cdr-tag">🧹 Auto-Actions (/AA)</span>
+            <span class="cdr-tag">🧹 OpenAction</span>
+            <span class="cdr-tag">🧹 Launch Actions</span>
+            <span class="cdr-tag">🧹 Embedded Files</span>
+            <span class="cdr-tag">🧹 RichMedia / Flash</span>
+            <span class="cdr-tag">🧹 XFA Forms</span>
+            <span class="cdr-tag">🧹 ObjStm Obfuscation</span>
+            <span class="cdr-tag">🧹 Encryption Layer</span>
+            <span class="cdr-tag">🧹 URI / Form Exfil</span>
+          </div>
+
+          <!-- Loading state for direct tab -->
+          <div id="cdr-tab-loading" class="cdr-loading" style="display: none;">
+            <div class="cdr-spinner"></div>
+            <span class="cdr-loading-text">Disarming threats &amp; reconstructing PDF...</span>
+          </div>
+
+          <!-- Result box for direct tab -->
+          <div id="cdr-tab-result" style="display: none; margin-top: 14px;">
+            <div id="cdr-tab-success-box" style="display: none;">
+              <div class="cdr-success-banner">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <div>
+                  <div class="cdr-success-title">Sanitization Complete</div>
+                  <div id="cdr-tab-summary" class="cdr-success-sub"></div>
+                </div>
+              </div>
+
+              <a id="cdr-tab-download-link" href="#" class="btn btn-cdr-download">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download Sanitized PDF</span>
+              </a>
+
+              <button id="btn-cdr-tab-audit-toggle" type="button" class="btn-cdr-audit-toggle">
+                <span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  View CDR Audit Log
+                </span>
+                <svg id="cdr-tab-audit-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transition: transform 0.2s;">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <div id="cdr-tab-audit-log" class="cdr-audit-log" style="display: none;"></div>
+            </div>
+
+            <div id="cdr-tab-error-box" class="cdr-error-box" style="display: none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: SCAN HISTORY                                      -->
+      <!-- ========================================================= -->
+      <section id="tab-history" class="tab-panel">
+        <div class="history-header-box">
+          <div class="card-tag">TELEMETRY ARCHIVE</div>
+          <div class="history-search-row">
+            <input type="text" id="history-search-input" class="cyber-input" placeholder="Search by filename or SHA-256...">
+          </div>
+        </div>
+        <div id="history-list-container" class="history-list">
+          <div class="history-loading">Loading scans from database...</div>
+        </div>
+        <div class="history-footer">
+          <button id="btn-full-web-history" class="btn btn-secondary-cyber" style="width: 100%;">
+            Open Full Telemetry Table on Web
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: ACCOUNT & AUTH                                    -->
+      <!-- ========================================================= -->
+      <section id="tab-account" class="tab-panel">
+        <!-- Logged In State -->
+        <div id="auth-signed-in" class="glass-card" style="display: none;">
+          <div class="card-tag">OPERATOR CLEARANCE</div>
+          <div class="agent-profile">
+            <div class="agent-avatar">🛡️</div>
+            <div class="agent-details">
+              <div class="agent-name" id="agent-display-username">Agent Operator</div>
+              <div class="agent-email" id="agent-display-email">admin@sentinel.cyber</div>
+              <div class="agent-badge">ACTIVE SENTINEL OPERATOR</div>
+            </div>
+          </div>
+          <button id="btn-api-logout" class="btn btn-secondary-cyber" style="width: 100%; margin-top: 18px;">
+            Sign Out of Agent Session
+          </button>
+        </div>
+
+        <!-- Logged Out State / Forms -->
+        <div id="auth-signed-out" class="glass-card">
+          <div class="card-tag">OPERATOR AUTHENTICATION</div>
+          
+          <div class="auth-toggle-buttons">
+            <button id="btn-toggle-login" class="auth-toggle-btn active">Sign In</button>
+            <button id="btn-toggle-signup" class="auth-toggle-btn">Register</button>
+          </div>
+
+          <!-- Sign In Form -->
+          <form id="form-login" class="auth-form">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" id="login-username" class="cyber-input" placeholder="e.g. admin" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Security Key / Password</label>
+              <input type="password" id="login-password" class="cyber-input" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-cyber-primary" style="width: 100%; margin-top: 12px;">
+              Authenticate Operator
+            </button>
+          </form>
+
+          <!-- Sign Up Form -->
+          <form id="form-signup" class="auth-form" style="display: none;">
+            <div class="form-group">
+              <label class="form-label">Agent Handle / Username</label>
+              <input type="text" id="signup-username" class="cyber-input" placeholder="Operator name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cyber Defense Email</label>
+              <input type="email" id="signup-email" class="cyber-input" placeholder="agent@sentinel.cyber" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password (min 6 characters)</label>
+              <input type="password" id="signup-password" class="cyber-input" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-cyber-primary" style="width: 100%; margin-top: 12px;">
+              Initialize Operator Clearance
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: SETTINGS & CONFIG                                  -->
+      <!-- ========================================================= -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-tag">SENTINEL CONNECTION CONFIG</div>
+          <div class="form-group">
+            <label class="form-label">Backend Host / Domain URL</label>
+            <input type="text" id="input-backend-url" class="cyber-input" placeholder="http://127.0.0.1:5000">
+            <div class="field-hint">Configurable for local host (127.0.0.1:5000) or remote production domain.</div>
+          </div>
+          
+          <div class="settings-action-row">
+            <button id="btn-test-conn" class="btn btn-secondary-cyber">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+              <span>Test Ping</span>
+            </button>
+            <button id="btn-save-settings" class="btn btn-cyber-primary">
+              Save Configuration
+            </button>
+          </div>
+          <div id="test-conn-result" class="test-conn-result"></div>
+        </div>
+
+        <div class="glass-card" style="margin-top: 14px;">
+          <div class="card-tag">BROWSER AUTOMATION PREFERENCES</div>
+          <div class="toggle-setting-row">
+            <div>
+              <div class="toggle-title">Auto-Scan on PDF Detection</div>
+              <div class="toggle-desc">Automatically submit PDF documents when opened in browser tabs.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-auto-scan" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-setting-row" style="margin-top: 14px;">
+            <div>
+              <div class="toggle-title">In-Page Floating Sentinel HUD</div>
+              <div class="toggle-desc">Show interactive threat widget in top-right of PDF pages.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-inpage-hud" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="glass-card" style="margin-top: 14px; text-align: center;">
+          <div class="card-tag">SENTINEL PORTAL</div>
+          <p style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 12px;">
+            Access full web radar HUD, threat simulator, and interactive architectural diagrams.
+          </p>
+          <button id="btn-launch-web-portal" class="btn btn-cyber-primary" style="width: 100%;">
+            Launch Web Dashboard
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
