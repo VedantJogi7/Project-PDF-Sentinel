@@ -1,0 +1,533 @@
+{% extends "base.html" %}
+
+{% block title %}AI-Powered PDF Malware Detection | 99.5% Accuracy | PDF Sentinel{% endblock %}
+
+{% block content %}
+<!-- ===================== HERO SECTION ===================== -->
+<section class="hero-section">
+  <div class="container" style="position: relative; z-index: 2;">
+    <!-- Background orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <!-- Status pill -->
+    <div class="hero-pill">
+      <span>SECURE V2 Architecture</span>
+      <span style="color: rgba(0,229,255,0.5);">|</span>
+      <span>Tuned Soft Voting Ensemble</span>
+      <span style="color: rgba(0,229,255,0.5);">|</span>
+      <span>CIC-Evasive-PDFMal2022</span>
+    </div>
+
+    <!-- Main title -->
+    <h1 class="hero-title">
+      AI-Powered<br>
+      <span class="hero-title-accent" data-text="PDF Malware Detection">PDF Malware Detection</span>
+    </h1>
+
+    <p class="hero-subtext">
+      Engineered with static PyMuPDF structural parsing, anti-evasion hex-name canonicalization,
+      and a soft-voting ensemble achieving <strong style="color: #fff;">99.47% test accuracy</strong>
+      under a strict SECURITY mode false-positive ceiling with zero-FP evidence fusion.
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="hero-cta-group">
+      <a href="{{ url_for('scan_page') }}" class="btn btn-primary btn-lg">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        Launch Live Scanner
+      </a>
+      <a href="#pipeline-architecture" class="btn btn-secondary btn-lg">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Explore Pipeline
+      </a>
+      <a href="#interactive-simulator" class="btn btn-secondary btn-lg" style="border-color: rgba(139,92,246,0.4); color: var(--violet-bright);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Simulate Attacks
+      </a>
+    </div>
+
+    <!-- Live Telemetry Counter -->
+    <div class="live-counter-bar">
+      <div class="live-indicator">
+        <div class="live-dot"></div>
+        Telemetry Active
+      </div>
+      <div style="text-align: left;">
+        <div class="live-counter-number count-up" id="live-scans-counter" data-target="{{ total_scans }}" data-suffix="">
+          {{ total_scans }}
+        </div>
+        <div style="font-size: 0.68rem; color: #475569; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px;">
+          PDFs Scanned Globally
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Cybernetic Scanner HUD (Animated) -->
+    <div class="hero-scanner-hud card-hover-lift">
+      <div class="hero-scanner-hud-grid">
+        <!-- Radar Sweep Screen -->
+        <div class="radar-display-wrap">
+          <div class="radar-ring radar-ring-1"></div>
+          <div class="radar-ring radar-ring-2"></div>
+          <div class="radar-ring radar-ring-3"></div>
+          <div class="radar-crosshair-h"></div>
+          <div class="radar-crosshair-v"></div>
+          <div class="radar-sweep-beam"></div>
+          <div class="radar-blip radar-blip-danger"></div>
+          <div class="radar-blip radar-blip-safe"></div>
+        </div>
+
+        <!-- Center Telemetry Info -->
+        <div class="hud-telemetry-center">
+          <div class="hud-title">
+            <span>RADAR THREAT SWEEPER</span>
+            <span class="hud-pill-active"><span class="dot"></span> ACTIVE DEFENSE</span>
+          </div>
+          <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.5;">
+            Continuous structural monitoring &bull; Safe static disassembly &bull; Zero arbitrary bytecode execution.
+          </p>
+          <div class="hud-metrics-row">
+            <div class="hud-metric-card">
+              <div class="hud-metric-val">31</div>
+              <div class="hud-metric-lbl">Vector Schema</div>
+            </div>
+            <div class="hud-metric-card">
+              <div class="hud-metric-val">≤ 0.60%</div>
+              <div class="hud-metric-lbl">FPR Ceiling</div>
+            </div>
+            <div class="hud-metric-card">
+              <div class="hud-metric-val">~0.23 ms</div>
+              <div class="hud-metric-lbl">Inference Latency</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hex Stream Ticker -->
+        <div class="hud-hex-panel">
+          <div style="font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 6px; font-weight: 700;">
+            RAW STREAM INGEST
+          </div>
+          <div class="hud-hex-content" id="hud-hex-stream">
+            <!-- Populated dynamically by main.js with continuous looping hex bytecode -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BENCHMARK STATS ===================== -->
+<section class="container" style="margin-top: 30px;">
+  <div class="section-header" data-reveal>
+    <span class="section-pill">Rigorous Benchmarks</span>
+    <h2 class="section-title">Final Test Partition Performance</h2>
+    <p class="section-desc">
+      Evaluated on 1,504 held-out test samples (671 Benign / 833 Malicious) — strictly untouched during training and threshold tuning.
+    </p>
+  </div>
+
+  <div class="stat-cards-grid">
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="1">
+      <div class="stat-number stat-number-cyan count-up" data-target="99.47" data-suffix="%">0.00%</div>
+      <div class="stat-label">Accuracy</div>
+      <div class="stat-sublabel">Global Classification</div>
+    </div>
+
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="2">
+      <div class="stat-number count-up" data-target="99.52" data-suffix="%">0.00%</div>
+      <div class="stat-label">Precision</div>
+      <div class="stat-sublabel">Malicious Class</div>
+    </div>
+
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="3">
+      <div class="stat-number count-up" data-target="99.52" data-suffix="%">0.00%</div>
+      <div class="stat-label">Recall</div>
+      <div class="stat-sublabel">Threat Capture Rate</div>
+    </div>
+
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="4">
+      <div class="stat-number count-up" data-target="99.52" data-suffix="%">0.00%</div>
+      <div class="stat-label">F1-Score</div>
+      <div class="stat-sublabel">Harmonic Mean</div>
+    </div>
+
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="5">
+      <div class="stat-number count-up" data-target="99.97" data-suffix="%">0.00%</div>
+      <div class="stat-label">ROC-AUC</div>
+      <div class="stat-sublabel">Separation Power</div>
+    </div>
+
+    <div class="glass-card stat-card card-hover-lift" data-reveal data-delay="5">
+      <div class="stat-number count-up" data-target="0.60" data-suffix="%" style="background: linear-gradient(135deg, var(--safe), var(--cyan-dim)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">0.00%</div>
+      <div class="stat-label">False Positive Rate</div>
+      <div class="stat-sublabel">Operational Ceiling ≤0.5%</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INTERACTIVE THREAT SIMULATOR ===================== -->
+<section id="interactive-simulator" class="container" style="padding-top: 50px;">
+  <div class="section-header" data-reveal>
+    <span class="section-pill" style="border-color: rgba(139,92,246,0.3); color: var(--violet-bright); background: rgba(139,92,246,0.08);">
+      Interactive Cyber Range
+    </span>
+    <h2 class="section-title">Live Pipeline Threat Simulator</h2>
+    <p class="section-desc">
+      Select an attack vector below to observe how the SECURE V2 Pipeline extracts structural triggers,
+      canonicalizes obfuscations, and invokes the Evidence Fusion Engine in real time.
+    </p>
+  </div>
+
+  <div class="sim-container card-hover-lift" data-reveal>
+    <!-- Preset Selectors -->
+    <div class="sim-selector-grid">
+      <button type="button" class="sim-preset-btn active" data-preset="launch">
+        <div class="sim-preset-title">
+          <span style="color: var(--danger);">●</span>
+          Hex /Launch Dropper
+        </div>
+        <div class="sim-preset-sub">Obfuscated #4caunch RCE trigger invoking external command shells.</div>
+      </button>
+
+      <button type="button" class="sim-preset-btn" data-preset="openaction">
+        <div class="sim-preset-title">
+          <span style="color: var(--danger);">●</span>
+          Silent /OpenAction Script
+        </div>
+        <div class="sim-preset-sub">Zero-interaction JavaScript execution hook on document open.</div>
+      </button>
+
+      <button type="button" class="sim-preset-btn" data-preset="jbig2">
+        <div class="sim-preset-title">
+          <span style="color: var(--pink);">●</span>
+          Pegasus /JBIG2 Exploit
+        </div>
+        <div class="sim-preset-sub">Memory segment corruption &amp; integer overflow zero-click attack.</div>
+      </button>
+
+      <button type="button" class="sim-preset-btn" data-preset="clean">
+        <div class="sim-preset-title">
+          <span style="color: var(--safe);">●</span>
+          Certified Corporate PDF
+        </div>
+        <div class="sim-preset-sub">Benign multi-page document with zero exploit actions (clean bill).</div>
+      </button>
+    </div>
+
+    <!-- Simulator Output Deck -->
+    <div class="sim-output-deck">
+      <!-- Left Radar Result Card -->
+      <div class="sim-radar-card">
+        <div class="radar-display-wrap" style="width: 140px; height: 140px;">
+          <div class="radar-ring radar-ring-1"></div>
+          <div class="radar-ring radar-ring-2"></div>
+          <div class="radar-crosshair-h"></div>
+          <div class="radar-crosshair-v"></div>
+          <div class="radar-sweep-beam" style="width: 70px; height: 70px;"></div>
+          <div class="radar-blip radar-blip-danger" id="sim-radar-blip-danger" style="display: block;"></div>
+          <div class="radar-blip radar-blip-safe" id="sim-radar-blip-safe" style="display: none;"></div>
+        </div>
+
+        <div id="sim-verdict-display" class="sim-verdict-tag sim-verdict-danger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          MALICIOUS / HIGH RISK
+        </div>
+
+        <div style="display: flex; justify-content: space-around; width: 100%; margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px;">
+          <div>
+            <div style="font-size: 0.65rem; color: #64748b; text-transform: uppercase;">Confidence</div>
+            <div id="sim-conf-display" style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: #fff;">99.52%</div>
+          </div>
+          <div>
+            <div style="font-size: 0.65rem; color: #64748b; text-transform: uppercase;">Inference</div>
+            <div id="sim-latency-display" style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--cyan);">0.21 ms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Diagnostic Details Card -->
+      <div class="sim-diag-card">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+            <div style="font-size: 0.95rem; font-weight: 700; color: #fff; font-family: var(--font-mono);" id="sim-file-display">
+              invoice_exp_2026.pdf
+            </div>
+            <div style="font-size: 0.72rem; color: var(--cyan); background: rgba(0,229,255,0.1); padding: 3px 8px; border-radius: 4px; font-family: var(--font-mono);">
+              EVIDENCE FUSION ENGAGED
+            </div>
+          </div>
+
+          <div style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 10px;">
+            Extracted Structural Features (Subset of 31 Vectors)
+          </div>
+          <div class="sim-features-chips" id="sim-chips-container">
+            <span class="sim-chip chip-trigger">/Launch (1)</span>
+            <span class="sim-chip chip-trigger">/EmbeddedFile (1)</span>
+            <span class="sim-chip chip-trigger">/OpenAction (1)</span>
+            <span class="sim-chip chip-trigger">Hex-Decoded: #4caunch</span>
+            <span class="sim-chip">pdfsize: 42.8 KB</span>
+            <span class="sim-chip">pages: 1</span>
+            <span class="sim-chip">obj: 14</span>
+            <span class="sim-chip">isEncrypted: 0</span>
+          </div>
+        </div>
+
+        <div class="sim-reason-box">
+          <div class="sim-reason-title" id="sim-reason-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--danger);">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            T1204.002: Malicious File Execution via /Launch
+          </div>
+          <p class="sim-reason-desc" id="sim-reason-desc">
+            Contains high-severity /Launch object obfuscated with hex-encoding (#4caunch). Triggers command shell execution upon document render without user consent. Corroborated by Evidence Fusion Engine.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PIPELINE ARCHITECTURE (5 STAGES) ===================== -->
+<section id="pipeline-architecture" class="container" style="padding: 70px 0;">
+  <div class="section-header" data-reveal>
+    <span class="section-pill">Pipeline Stages</span>
+    <h2 class="section-title">Automated Telemetry Pipeline (SECURE V2)</h2>
+    <p class="section-desc">
+      Continuous data flow from raw byte ingest, anti-evasion canonicalization, and 31-feature extraction
+      to soft-voting ensemble inference and decisive evidence fusion.
+    </p>
+  </div>
+
+  <div class="pipeline-flow-deck" data-reveal>
+    <!-- Background Animated Pulse Track -->
+    <div class="pipeline-track">
+      <div class="pipeline-pulse-dot"></div>
+    </div>
+
+    <!-- Stage 01 -->
+    <div class="pipeline-stage-node card-hover-lift">
+      <div class="stage-num-badge">01</div>
+      <h3 class="stage-node-title">SHA-256 Fast Cache</h3>
+      <p class="stage-node-desc">
+        Computes immediate SHA-256 fingerprint. Queries SQLite indexed telemetry table for immediate cache hit (&lt;1 ms) avoiding redundant processing.
+      </p>
+      <div class="stage-tag-badge">⚡ Sub-millisecond Cache</div>
+    </div>
+
+    <!-- Stage 02 -->
+    <div class="pipeline-stage-node card-hover-lift">
+      <div class="stage-num-badge">02</div>
+      <h3 class="stage-node-title">PyMuPDF &amp; Canonicalizer</h3>
+      <p class="stage-node-desc">
+        Live PyMuPDF memory parsing with hex-name canonicalization. Defeats evasions like <code style="color:var(--cyan)">#4caunch</code> and <code style="color:var(--cyan)">#4fpenAction</code> while safely unrolling Flate &amp; JBIG2 streams.
+      </p>
+      <div class="stage-tag-badge">🛡️ Anti-Evasion Engine</div>
+    </div>
+
+    <!-- Stage 03 -->
+    <div class="pipeline-stage-node card-hover-lift">
+      <div class="stage-num-badge">03</div>
+      <h3 class="stage-node-title">31-Feature Vector Contract</h3>
+      <p class="stage-node-desc">
+        Synthesizes the strict 31-feature vector across anatomical file counters, action hooks, and stream markers in full alignment with CIC-Evasive-PDFMal2022.
+      </p>
+      <div class="stage-tag-badge">🔬 31 Structural Vectors</div>
+    </div>
+
+    <!-- Stage 04 -->
+    <div class="pipeline-stage-node card-hover-lift">
+      <div class="stage-num-badge">04</div>
+      <h3 class="stage-node-title">Soft Voting ML Ensemble</h3>
+      <p class="stage-node-desc">
+        Weighted soft-voting classifier combining Random Forest, XGBoost, and LightGBM calibrated with high-confidence probability estimates under a strict SECURITY threshold (τ = 0.50).
+      </p>
+      <div class="stage-tag-badge">🤖 RF + XGB + LGBM</div>
+    </div>
+
+    <!-- Stage 05 -->
+    <div class="pipeline-stage-node card-hover-lift">
+      <div class="stage-num-badge">05</div>
+      <h3 class="stage-node-title">Evidence Fusion &amp; Zero-FP</h3>
+      <p class="stage-node-desc">
+        Enforces <code style="color:var(--cyan)">ML_ONLY_CANNOT_CONVICT</code>. High-risk features (<code style="color:var(--danger)">/OpenAction</code>, <code style="color:var(--danger)">/Launch</code>, <code style="color:var(--danger)">/JS</code>) must corroborate, eliminating accidental false positives.
+      </p>
+      <div class="stage-tag-badge">🎯 Zero-FP Safeguard</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== METHODOLOGY ===================== -->
+<section id="methodology" class="container" style="padding-bottom: 70px;">
+  <div class="section-header" data-reveal>
+    <span class="section-pill">Integrity by Design</span>
+    <h2 class="section-title">Leakage-Free Scientific Methodology</h2>
+    <p class="section-desc">
+      Built with enterprise-grade data hygiene to prevent overfitting, duplicate inflation, and deceptive benchmark claims.
+    </p>
+  </div>
+
+  <div class="about-grid">
+    <div class="glass-card card-hover-lift" data-reveal data-delay="1">
+      <div class="feature-block">
+        <div class="feature-block-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="feature-block-title">CIC-Evasive-PDFMal2022 Dataset</h3>
+          <p class="feature-block-text">
+            Trained on <strong style="color: #fff;">10,026 real-world samples</strong> spanning benign
+            office documents and sophisticated evasion-capable malware with 31 predictive structural feature vectors.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card card-hover-lift" data-reveal data-delay="2">
+      <div class="feature-block">
+        <div class="feature-block-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="feature-block-title">Zero Data Leakage</h3>
+          <p class="feature-block-text">
+            Exact duplicate rows removed prior to split. Contradictory duplicate feature vectors detected
+            and purged. Preprocessing fit <em>strictly</em> on training folds — never test data.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card card-hover-lift" data-reveal data-delay="3">
+      <div class="feature-block">
+        <div class="feature-block-icon" style="background: rgba(255,56,96,0.08); border-color: rgba(255,56,96,0.25); color: var(--danger);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="feature-block-title">SECURITY Mode Threshold</h3>
+          <p class="feature-block-text">
+            Decision threshold (τ = 0.50) tuned to maximize threat recall while enforcing a strict
+            <strong style="color: #fff;">0.60% operational false positive ceiling</strong> on benign documents.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card card-hover-lift" data-reveal data-delay="4">
+      <div class="feature-block">
+        <div class="feature-block-icon" style="background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.25); color: var(--violet-bright);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="feature-block-title">Tuned Soft Voting Ensemble</h3>
+          <p class="feature-block-text">
+            Outperforms standalone Decision Trees, KNN, Logistic Regression, and SVMs. Combines
+            <strong style="color: #fff;">Random Forest</strong>,
+            <strong style="color: #fff;">XGBoost</strong>, and
+            <strong style="color: #fff;">LightGBM</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 31 STRUCTURAL FEATURES ===================== -->
+<section class="container" style="padding-bottom: 80px;">
+  <div class="section-header" data-reveal>
+    <span class="section-pill">Feature Extraction</span>
+    <h2 class="section-title">31 Structural Vectors Analyzed</h2>
+    <p class="section-desc">
+      Deep anatomical inspection of PDF tables, stream dictionaries, and action triggers
+      without executing any untrusted bytecode or scripts.
+    </p>
+  </div>
+
+  <div class="features-categories">
+    <div class="glass-card card-hover-lift" data-reveal data-delay="1">
+      <h3 style="font-size: 1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span style="font-family: var(--font-display); font-size: 0.85rem; color: var(--cyan); letter-spacing: 0.08em;">01</span>
+        File Anatomical Structure
+      </h3>
+      <p style="font-size: 0.8rem; color: #475569; margin-bottom: 12px;">Core document structure &amp; table counters (12)</p>
+      <div class="feature-tags-cloud">
+        <span class="feature-tag">pdfsize</span>
+        <span class="feature-tag">metadata size</span>
+        <span class="feature-tag">pages</span>
+        <span class="feature-tag">xref Length</span>
+        <span class="feature-tag">title characters</span>
+        <span class="feature-tag">obj</span>
+        <span class="feature-tag">endobj</span>
+        <span class="feature-tag">stream</span>
+        <span class="feature-tag">endstream</span>
+        <span class="feature-tag">xref</span>
+        <span class="feature-tag">trailer</span>
+        <span class="feature-tag">startxref</span>
+      </div>
+    </div>
+
+    <div class="glass-card card-hover-lift" data-reveal data-delay="2">
+      <h3 style="font-size: 1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span style="font-family: var(--font-display); font-size: 0.85rem; color: var(--danger); letter-spacing: 0.08em;">02</span>
+        High-Risk &amp; Exploit Indicators
+      </h3>
+      <p style="font-size: 0.8rem; color: #475569; margin-bottom: 12px;">Malicious action triggers &amp; execution hooks (13)</p>
+      <div class="feature-tags-cloud">
+        <span class="feature-tag tag-critical">/OpenAction</span>
+        <span class="feature-tag tag-critical">/Launch</span>
+        <span class="feature-tag tag-critical">/JavaScript</span>
+        <span class="feature-tag tag-critical">/JS</span>
+        <span class="feature-tag tag-critical">/AA (Action)</span>
+        <span class="feature-tag tag-critical">/JBIG2Decode</span>
+        <span class="feature-tag tag-critical">/EmbeddedFile</span>
+        <span class="feature-tag">/AcroForm</span>
+        <span class="feature-tag">/RichMedia</span>
+        <span class="feature-tag">/XFA</span>
+        <span class="feature-tag">/ObjStm</span>
+        <span class="feature-tag">/Encrypt</span>
+        <span class="feature-tag">isEncrypted</span>
+      </div>
+    </div>
+
+    <div class="glass-card card-hover-lift" data-reveal data-delay="3">
+      <h3 style="font-size: 1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+        <span style="font-family: var(--font-display); font-size: 0.85rem; color: var(--violet-bright); letter-spacing: 0.08em;">03</span>
+        Content &amp; Composition Signals
+      </h3>
+      <p style="font-size: 0.8rem; color: #475569; margin-bottom: 12px;">Payload containers &amp; media markers (6)</p>
+      <div class="feature-tags-cloud">
+        <span class="feature-tag">embedded files</span>
+        <span class="feature-tag">images</span>
+        <span class="feature-tag">text (Yes/No)</span>
+        <span class="feature-tag">header (%PDF)</span>
+        <span class="feature-tag">pageno</span>
+        <span class="feature-tag">Colors (>2^24)</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

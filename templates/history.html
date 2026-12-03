@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Telemetry Archive | PDF Sentinel{% endblock %}
+
+{% block content %}
+<div class="container history-container">
+  <div class="section-header" style="text-align: left; margin-bottom: 20px;">
+    <span class="section-pill">Telemetry Archive</span>
+    <h1 class="section-title">User Scan History</h1>
+    <p class="section-desc">
+      Previously processed PDF scans, cryptographically verified hashes, and detailed structural threat diagnostics.
+    </p>
+  </div>
+
+  <!-- Search and Filter Toolbar -->
+  <div class="history-toolbar">
+    <div class="search-input-wrap">
+      <span class="search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input 
+        type="text" 
+        id="history-search" 
+        class="search-input" 
+        placeholder="Filter by filename, verdict, or SHA-256..."
+        value="{{ query or '' }}"
+      >
+    </div>
+
+    <div style="font-size: 0.88rem; color: #94a3b8;">
+      Total Records: <strong style="color: #fff;">{{ scans|length }}</strong>
+    </div>
+  </div>
+
+  <!-- History Table Card -->
+  <div class="glass-card" style="padding: 0; overflow: hidden;">
+    {% if scans and scans|length > 0 %}
+      <div style="overflow-x: auto;">
+        <table class="table-glass" style="margin: 0;">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>SHA-256 Checksum</th>
+              <th>Verdict</th>
+              <th>Confidence</th>
+              <th>Scanned At</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in scans %}
+              <!-- Main Clickable Row -->
+              <tr 
+                class="history-row" 
+                data-drawer-id="drawer-{{ scan.id }}"
+                title="Click to view details"
+              >
+                <td style="font-weight: 600; color: #fff;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>{{ scan.filename }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <code style="font-family: var(--font-mono); color: #94a3b8; font-size: 0.8rem;">
+                      {{ scan.sha256[:12] }}...{{ scan.sha256[-8:] }}
+                    </code>
+                    <button 
+                      type="button" 
+                      class="copy-btn copy-hash-btn" 
+                      data-hash="{{ scan.sha256 }}"
+                      title="Copy full SHA-256"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  {% if scan.verdict == 'Malicious' %}
+                    <span class="badge-verdict-sm badge-sm-malicious">Malicious</span>
+                  {% else %}
+                    <span class="badge-verdict-sm badge-sm-safe">Safe</span>
+                  {% endif %}
+                </td>
+                <td style="font-family: var(--font-mono); font-weight: 700; color: #fff;">
+                  {{ "%.2f"|format(scan.confidence) }}%
+                </td>
+                <td style="color: #64748b; font-size: 0.82rem;">
+                  {{ scan.scanned_at }}
+                </td>
+                <td style="text-align: right; color: var(--cyan); font-weight: 600; font-size: 0.82rem;">
+                  View ▾
+                </td>
+              </tr>
+
+              <!-- Expandable Detailed Drawer -->
+              <tr id="drawer-{{ scan.id }}" class="history-drawer">
+                <td colspan="6" style="padding: 20px; background: rgba(8, 12, 22, 0.95); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    
+                    <!-- Threat Reasons Column -->
+                    <div>
+                      <h4 style="color: #fff; font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span style="color: var(--cyan);">▶</span> Threat Explanations & Indicators
+                      </h4>
+
+                      {% if scan.malicious_reasons and scan.malicious_reasons|length > 0 %}
+                        {% for threat in scan.malicious_reasons %}
+                          <div class="threat-item" style="margin-top: 8px;">
+                            <div class="threat-title-row">
+                              <span class="threat-name" style="font-size: 0.9rem;">{{ threat.title }}</span>
+                              <span class="threat-severity sev-{{ threat.severity|lower }}">{{ threat.severity }}</span>
+                            </div>
+                            <div class="threat-detail" style="font-size: 0.82rem;">{{ threat.detail }}</div>
+                            <div class="threat-harm" style="font-size: 0.8rem; margin-top: 4px;">
+                              <strong>Risk:</strong> {{ threat.harm }}
+                            </div>
+                          </div>
+                        {% endfor %}
+                      {% else %}
+                        <div style="font-size: 0.85rem; color: var(--safe-emerald); background: var(--safe-bg); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.3);">
+                          ✔ Clean: No anomalous actions or high-risk execution triggers identified.
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <!-- Structural Key Features Column -->
+                    <div>
+                      <h4 style="color: #fff; font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <span style="color: var(--cyan);">▶</span> Extracted Structural Matrix
+                      </h4>
+                      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; max-height: 240px; overflow-y: auto;">
+                        <table style="width: 100%; font-size: 0.8rem; font-family: var(--font-mono); border-collapse: collapse;">
+                          <tbody>
+                            {% for key, value in scan.feature_breakdown.items() %}
+                              <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td style="padding: 4px 6px; color: #94a3b8;">{{ key }}</td>
+                                <td style="padding: 4px 6px; text-align: right; color: {% if value != 0 and value != '0' and value != 'No' and key in ['JS', 'Javascript', 'OpenAction', 'launch', 'AA'] %}#f43f5e; font-weight:700;{% else %}#fff;{% endif %}">
+                                  {{ value }}
+                                </td>
+                              </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 50px 20px;">
+        <h3 style="color: #fff; margin-bottom: 6px; font-size: 1.15rem;">No Telemetry Records Found</h3>
+        <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 16px;">
+          You have not submitted any PDF scans yet, or no results match your search filter.
+        </p>
+        <a href="{{ url_for('scan_page') }}" class="btn btn-primary">
+          Scan Your First PDF
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

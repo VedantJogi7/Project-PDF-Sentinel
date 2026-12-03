@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enterprise PDF Malware Detection — CIC-Evasive-PDFMal2022 Soft Voting Ensemble with 99.5% accuracy.">
+  <title>{% block title %}PDF Sentinel | AI Malware Detection{% endblock %}</title>
+
+  <!-- Google Fonts & Master CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Particle Canvas Background -->
+  <canvas id="particle-canvas"></canvas>
+
+  <div class="app-wrapper">
+    <!-- Floating Navigation Bar -->
+    <header>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="{{ url_for('home') }}" class="nav-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          PDF <span style="color: var(--cyan); letter-spacing: 0.12em;">SENTINEL</span>
+        </a>
+
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+          </li>
+          <li>
+            <a href="{{ url_for('scan_page') }}" class="nav-link {% if request.endpoint == 'scan_page' %}active{% endif %}">Scanner</a>
+          </li>
+          {% if current_user %}
+            <li>
+              <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">Scan History</a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          {% if current_user %}
+            <span style="font-size: 0.82rem; color: #64748b; font-weight: 500;">
+              <span style="color: #475569;">Agent:</span> <strong style="color: var(--cyan);">{{ current_user.username }}</strong>
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="main-content">
+      <div class="container">
+        <!-- Flash Alert Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-top: 16px;">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;">
+                    {% if category == 'danger' %}
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    {% elif category == 'success' %}
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    {% elif category == 'warning' %}
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    {% else %}
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                    {% endif %}
+                  </svg>
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div>
+          <strong style="color: #94a3b8; font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.06em;">PDF SENTINEL AI</strong>
+          <p style="font-size: 0.78rem; color: #334155; margin-top: 4px;">
+            CIC-Evasive-PDFMal2022 &bull; Tuned Soft Voting Ensemble &bull; SECURITY Mode (FPR ≤ 0.60%)
+          </p>
+        </div>
+        <div class="footer-badge">
+          <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--safe); box-shadow:0 0 8px var(--safe);"></span>
+          Operational v2.4
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Particle & Animation Engine -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
